@@ -45,9 +45,11 @@ def test_ep_finalize_is_idempotent(monkeypatch, ep_size):
     monkeypatch.setattr(ep_extensions, "_ep_config", config)
     calls = []
     monkeypatch.setattr(jax, "clear_caches", lambda: calls.append("clear_caches"))
+    # The binding exists only in NCCL EP builds.
     monkeypatch.setattr(
         "transformer_engine_jax.release_ep_resources",
         lambda: calls.append("release_ep_resources"),
+        raising=False,
     )
 
     ep_finalize()
